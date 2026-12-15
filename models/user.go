@@ -27,6 +27,10 @@ func (u User) AuthPassword() string {
 	return u.Password
 }
 
+func (u User) PermissionGuard() string {
+	return "web"
+}
+
 func (u User) AuthRememberToken() string {
 	if u.RememberToken == nil {
 		return ""

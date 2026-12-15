@@ -6,6 +6,9 @@ import (
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
+
+	"app/authz"
+	"app/models"
 )
 
 type Login struct {
@@ -34,7 +37,22 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return auth.RedirectIntendedRoute("dashboard")
+	user := models.CurrentUser(r)
+	if user == nil {
+		return auth.RedirectIntendedRoute("dashboard")
+	}
+
+	isAdmin, err := authz.HasRole(r, user, authz.RoleAdmin)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if isAdmin {
+		return auth.RedirectIntendedRoute("dashboard")
+	}
+
+	r.Session().Forget("url.intended")
+
+	return web.Redirect("/")
 }
 
 func Destroy(r *web.Request) *web.Response {

@@ -1,6 +1,7 @@
 package bootstrap
 
 import (
+	permission "github.com/spatie/laravel-permission-go"
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -9,6 +10,7 @@ import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
+	"app/authz"
 	"app/commands"
 	"app/database/migrations"
 	"app/database/schema"
@@ -23,6 +25,7 @@ import (
 
 func Options() laravel.Options {
 	return laravel.Options{
+		Packages: []laravel.Package{permission.New()},
 		Routes: laravel.Routes{
 			Web:      routes.Web,
 			API:      routes.API,
@@ -54,9 +57,31 @@ func Options() laravel.Options {
 }
 
 func share(r *web.Request) (inertia.Props, error) {
-	return inertia.Props{
-		"name":   config.From(r).App.Name,
-		"status": r.Session().Get("status"),
-		"user":   models.CurrentUser(r),
-	}, nil
+	props := inertia.Props{
+		"name":                 config.From(r).App.Name,
+		"status":               r.Session().Get("status"),
+		"user":                 models.CurrentUser(r),
+		"auth.role":            "",
+		"auth.can.manageUsers": false,
+	}
+
+	user := models.CurrentUser(r)
+	if user == nil {
+		return props, nil
+	}
+
+	role, err := authz.PrimaryRole(r, user)
+	if err != nil {
+		return nil, err
+	}
+
+	canManageUsers, err := authz.CanManageUsers(r, user)
+	if err != nil {
+		return nil, err
+	}
+
+	props["auth.role"] = role
+	props["auth.can.manageUsers"] = canManageUsers
+
+	return props, nil
 }

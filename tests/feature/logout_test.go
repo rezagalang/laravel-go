@@ -6,13 +6,13 @@ import (
 
 	"go.laravel.com/laraveltest"
 
-	"app/database/factories"
+	"app/authz"
 	"app/tests"
 )
 
 func TestUsersCanLogOut(t *testing.T) {
 	client := tests.New(t)
-	user := client.Create(factories.User)
+	user := createUser(t, client, authz.RoleAdmin)
 	credentials := url.Values{"email": {user.Email}, "password": {"password"}}
 
 	client.Post("/login", credentials).
@@ -33,7 +33,7 @@ func TestUsersCanLogOut(t *testing.T) {
 
 func TestLoggingOutInvalidatesTheOldSession(t *testing.T) {
 	client := tests.New(t)
-	user := client.Create(factories.User)
+	user := createUser(t, client, authz.RoleAdmin)
 	credentials := url.Values{"email": {user.Email}, "password": {"password"}}
 
 	client.Post("/login", credentials).
@@ -81,7 +81,7 @@ func TestGuestsCannotLogOut(t *testing.T) {
 
 func TestUsersCanLogInAgainAfterLoggingOut(t *testing.T) {
 	client := tests.New(t)
-	user := client.Create(factories.User)
+	user := createUser(t, client, authz.RoleAdmin)
 	credentials := url.Values{"email": {user.Email}, "password": {"password"}}
 
 	client.Post("/login", credentials).
@@ -101,7 +101,7 @@ func TestUsersCanLogInAgainAfterLoggingOut(t *testing.T) {
 
 func TestLogoutKeepsCSRFProtection(t *testing.T) {
 	client := tests.New(t)
-	user := client.Create(factories.User)
+	user := createUser(t, client, authz.RoleAdmin)
 	credentials := url.Values{"email": {user.Email}, "password": {"password"}}
 
 	client.Post("/login", credentials).AssertAuthenticatedAs(&user)

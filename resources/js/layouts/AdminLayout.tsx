@@ -1,6 +1,6 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ChevronsUpDown, LayoutDashboard, LoaderCircle, LogOut, Users, X } from 'lucide-react';
-import { useRef, useState, type PropsWithChildren } from 'react';
+import { useRef, useState, type ComponentType, type PropsWithChildren } from 'react';
 
 import ThemeToggle from '@/components/theme-toggle';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -33,13 +33,15 @@ import {
 } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { initials } from '@/lib/format';
+import type { SharedProps } from '@/types';
 
-type SharedProps = {
-    name: string;
-    user: { name: string; email: string } | null;
+type NavItem = {
+    title: string;
+    href: string;
+    icon: ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
 };
 
-const items = [
+const adminItems: NavItem[] = [
     { title: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
     { title: 'Users', href: '/users', icon: Users },
 ];
@@ -80,7 +82,7 @@ function SidebarBrand({ name }: { name: string }) {
     );
 }
 
-function SidebarNav() {
+function SidebarNav({ items }: { items: NavItem[] }) {
     const { url } = usePage();
     const { isMobile, setOpenMobile } = useSidebar();
 
@@ -242,7 +244,7 @@ export default function AdminLayout({ title, children }: PropsWithChildren<{ tit
             <Sidebar collapsible="icon">
                 <SidebarBrand name={props.name} />
                 <SidebarContent>
-                    <SidebarNav />
+                    <SidebarNav items={adminItems} />
                 </SidebarContent>
                 <SidebarProfile user={props.user} />
                 <SidebarRail />

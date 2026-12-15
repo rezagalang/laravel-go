@@ -1,5 +1,6 @@
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 
+import type { SharedProps } from '@/types';
 import { GoArtwork } from '../welcome/artwork';
 
 interface Props {
@@ -7,6 +8,8 @@ interface Props {
 }
 
 export default function Welcome({ laravelVersion }: Props) {
+    const { user } = usePage<SharedProps>().props;
+
     return (
         <>
             <Head title="Laravel" />
@@ -16,6 +19,15 @@ export default function Welcome({ laravelVersion }: Props) {
                     <main className="group flex w-full max-w-[335px] flex-col-reverse rounded-lg shadow-[0px_1px_2px_rgba(0,0,0,0.04),0px_12px_32px_-12px_rgba(0,0,0,0.1)] lg:max-w-4xl lg:flex-row dark:shadow-none">
                         <div className="relative z-10 flex-1 rounded-br-lg rounded-bl-lg bg-white p-6 pb-6 text-[13px] leading-[20px] shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] lg:rounded-tl-lg lg:rounded-br-none lg:px-20 lg:pt-14 lg:pb-10 dark:bg-[#161615] dark:text-[#EDEDEC] dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d]">
                             <LaravelWordmark className="mb-6 h-[18px] w-auto text-zinc-900 dark:text-[#EDEDEC]" />
+
+                            {user && (
+                                <p className="mb-4 inline-flex items-center rounded-full border border-[#e3e3e0] bg-[#FDFDFC] px-3 py-1 text-xs font-medium text-[#706f6c] dark:border-[#3E3E3A] dark:bg-[#161615] dark:text-[#A1A09A]">
+                                    Halo,{' '}
+                                    <span className="ml-1 font-semibold text-[#1b1b18] dark:text-[#EDEDEC]">
+                                        {user.name}
+                                    </span>
+                                </p>
+                            )}
 
                             <h1 className="mb-1 font-medium">Let&apos;s get started</h1>
                             <p className="mb-2 text-[#706f6c] dark:text-[#A1A09A]">

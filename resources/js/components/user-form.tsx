@@ -5,16 +5,31 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 type Props = {
     action: string;
     method: 'post' | 'put';
     user?: { name: string; email: string };
+    role?: string;
+    roles?: string[];
+    roleLocked?: boolean;
     submitLabel: string;
 };
 
-export default function UserForm({ action, method, user, submitLabel }: Props) {
+const defaultRoles = ['Admin', 'Customer'];
+
+export default function UserForm({
+    action,
+    method,
+    user,
+    role,
+    roles = defaultRoles,
+    roleLocked = false,
+    submitLabel,
+}: Props) {
     const [showPassword, setShowPassword] = useState(false);
+    const [selectedRole, setSelectedRole] = useState(role ?? 'Customer');
 
     return (
         <Form action={action} method={method} className="space-y-6">
@@ -78,6 +93,51 @@ export default function UserForm({ action, method, user, submitLabel }: Props) {
                                 >
                                     <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                                     <span>{errors.email}</span>
+                                </p>
+                            )}
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="role">Role</Label>
+                            <Select
+                                name="role"
+                                value={selectedRole}
+                                onValueChange={setSelectedRole}
+                                disabled={roleLocked}
+                            >
+                                <SelectTrigger
+                                    id="role"
+                                    className="w-full"
+                                    aria-invalid={Boolean(errors.role)}
+                                    aria-describedby={errors.role ? 'role-error' : roleLocked ? 'role-help' : undefined}
+                                >
+                                    <SelectValue placeholder="Pilih role" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {roles.map((option) => (
+                                        <SelectItem key={option} value={option}>
+                                            {option}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            {roleLocked ? (
+                                <p id="role-help" className="text-xs leading-relaxed text-muted-foreground">
+                                    Role kamu sendiri tidak dapat diubah.
+                                </p>
+                            ) : (
+                                <p className="text-xs leading-relaxed text-muted-foreground">
+                                    Admin dapat mengelola Users, Customer hanya melihat halaman Customer.
+                                </p>
+                            )}
+                            {errors.role && (
+                                <p
+                                    id="role-error"
+                                    role="alert"
+                                    className="flex items-start gap-1.5 text-sm text-destructive"
+                                >
+                                    <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                                    <span>{errors.role}</span>
                                 </p>
                             )}
                         </div>
