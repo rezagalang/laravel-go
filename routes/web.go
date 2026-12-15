@@ -19,6 +19,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	route.Get("/login", sessions.Create).Name("login")
 	route.Post("/login", sessions.Store)
+	route.Post("/logout", sessions.Destroy).Name("logout").Middleware(auth.Authenticate{})
 
 	route.Get("/dashboard", dashboard.Show).Name("dashboard").Middleware(auth.Authenticate{})
 

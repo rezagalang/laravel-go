@@ -1,6 +1,7 @@
 package dashboard
 
 import (
+	"go.laravel.com/date"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/web"
@@ -14,8 +15,21 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	weekAgo := date.Now(r).AddDate(0, 0, -7)
+	verified, recent := 0, 0
+	for _, user := range list {
+		if user.EmailVerifiedAt != nil {
+			verified++
+		}
+		if user.CreatedAt.After(weekAgo) {
+			recent++
+		}
+	}
+
 	return inertia.Render("Dashboard", inertia.Props{
-		"totalUsers":  len(list),
-		"recentUsers": list[:min(len(list), 5)],
+		"totalUsers":    len(list),
+		"verifiedUsers": verified,
+		"newUsers":      recent,
+		"recentUsers":   list[:min(len(list), 5)],
 	})
 }

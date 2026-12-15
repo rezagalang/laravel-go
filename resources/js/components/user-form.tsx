@@ -1,4 +1,6 @@
 import { Form, Link } from '@inertiajs/react';
+import { AlertCircle, Eye, EyeOff, LoaderCircle, LockKeyhole, Mail, Save, UserRound, X } from 'lucide-react';
+import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,36 +14,154 @@ type Props = {
 };
 
 export default function UserForm({ action, method, user, submitLabel }: Props) {
+    const [showPassword, setShowPassword] = useState(false);
+
     return (
-        <Form action={action} method={method} className="space-y-4">
+        <Form action={action} method={method} className="space-y-6">
             {({ errors, processing }) => (
                 <>
-                    <div className="space-y-2">
-                        <Label htmlFor="name">Nama</Label>
-                        <Input id="name" name="name" defaultValue={user?.name} />
-                        {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
+                    <div className="space-y-5">
+                        <div className="space-y-2">
+                            <Label htmlFor="name">Nama lengkap</Label>
+                            <div className="relative">
+                                <UserRound
+                                    className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                                    aria-hidden="true"
+                                />
+                                <Input
+                                    id="name"
+                                    name="name"
+                                    defaultValue={user?.name}
+                                    autoComplete="off"
+                                    placeholder="Masukkan nama lengkap"
+                                    className="pl-9"
+                                    aria-invalid={Boolean(errors.name)}
+                                    aria-describedby={errors.name ? 'name-error' : undefined}
+                                />
+                            </div>
+                            {errors.name && (
+                                <p
+                                    id="name-error"
+                                    role="alert"
+                                    className="flex items-start gap-1.5 text-sm text-destructive"
+                                >
+                                    <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                                    <span>{errors.name}</span>
+                                </p>
+                            )}
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="email">Email</Label>
+                            <div className="relative">
+                                <Mail
+                                    className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                                    aria-hidden="true"
+                                />
+                                <Input
+                                    id="email"
+                                    name="email"
+                                    type="email"
+                                    defaultValue={user?.email}
+                                    autoComplete="off"
+                                    placeholder="nama@email.com"
+                                    className="pl-9"
+                                    aria-invalid={Boolean(errors.email)}
+                                    aria-describedby={errors.email ? 'email-error' : undefined}
+                                />
+                            </div>
+                            {errors.email && (
+                                <p
+                                    id="email-error"
+                                    role="alert"
+                                    className="flex items-start gap-1.5 text-sm text-destructive"
+                                >
+                                    <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                                    <span>{errors.email}</span>
+                                </p>
+                            )}
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="password">Password</Label>
+                            <div className="relative">
+                                <LockKeyhole
+                                    className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                                    aria-hidden="true"
+                                />
+                                <Input
+                                    id="password"
+                                    name="password"
+                                    type={showPassword ? 'text' : 'password'}
+                                    autoComplete="new-password"
+                                    placeholder={user ? 'Kosongkan jika tidak diubah' : 'Minimal 8 karakter'}
+                                    className="pr-11 pl-9"
+                                    aria-invalid={Boolean(errors.password)}
+                                    aria-describedby={
+                                        errors.password ? 'password-error password-help' : 'password-help'
+                                    }
+                                />
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    onClick={() => setShowPassword((previous) => !previous)}
+                                    className="absolute top-0 right-1 bottom-0 my-auto text-muted-foreground hover:text-foreground"
+                                    aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                                    aria-pressed={showPassword}
+                                >
+                                    {showPassword ? (
+                                        <EyeOff className="size-4" aria-hidden="true" />
+                                    ) : (
+                                        <Eye className="size-4" aria-hidden="true" />
+                                    )}
+                                </Button>
+                            </div>
+                            <p id="password-help" className="text-xs leading-relaxed text-muted-foreground">
+                                {user ? 'Kosongkan jika tidak ingin mengganti password.' : 'Minimal 8 karakter.'}
+                            </p>
+                            {errors.password && (
+                                <p
+                                    id="password-error"
+                                    role="alert"
+                                    className="flex items-start gap-1.5 text-sm text-destructive"
+                                >
+                                    <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                                    <span>{errors.password}</span>
+                                </p>
+                            )}
+                        </div>
                     </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="email">Email</Label>
-                        <Input id="email" name="email" type="email" defaultValue={user?.email} />
-                        {errors.email && <p className="text-sm text-destructive">{errors.email}</p>}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="password">Password</Label>
-                        <Input
-                            id="password"
-                            name="password"
-                            type="password"
-                            placeholder={user ? 'Kosongkan jika tidak diganti' : undefined}
-                        />
-                        {errors.password && <p className="text-sm text-destructive">{errors.password}</p>}
-                    </div>
-                    <div className="flex gap-2">
-                        <Button type="submit" disabled={processing}>
-                            {submitLabel}
+
+                    <div className="flex flex-col-reverse gap-2 border-t border-border/70 pt-5 sm:flex-row sm:justify-end">
+                        <Button
+                            variant="outline"
+                            asChild
+                            className={processing ? 'pointer-events-none opacity-50' : undefined}
+                        >
+                            <Link
+                                href="/users"
+                                aria-disabled={processing || undefined}
+                                tabIndex={processing ? -1 : undefined}
+                                onClick={(event) => {
+                                    if (processing) {
+                                        event.preventDefault();
+                                    }
+                                }}
+                            >
+                                <X className="size-4" aria-hidden="true" /> Batal
+                            </Link>
                         </Button>
-                        <Button variant="outline" asChild>
-                            <Link href="/users">Batal</Link>
+                        <Button type="submit" disabled={processing} className="min-w-36">
+                            {processing ? (
+                                <>
+                                    <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> Menyimpan...
+                                </>
+                            ) : (
+                                <>
+                                    <Save className="size-4" aria-hidden="true" /> {submitLabel}
+                                </>
+                            )}
                         </Button>
                     </div>
                 </>

@@ -1,13 +1,19 @@
+import PageHeader from '@/components/page-header';
 import UserForm from '@/components/user-form';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AdminLayout from '@/layouts/AdminLayout';
 import type { User } from '@/types';
 
 export default function Edit({ user }: { user: User }) {
     return (
         <AdminLayout title={`Edit ${user.name}`}>
-            <Card className="max-w-xl">
-                <CardContent className="pt-6">
+            <PageHeader title="Edit User" description={`Perbarui data User ${user.email}.`} />
+            <Card className="max-w-2xl">
+                <CardHeader>
+                    <CardTitle>Informasi User</CardTitle>
+                    <CardDescription>Ubah data User atau atur ulang password jika diperlukan.</CardDescription>
+                </CardHeader>
+                <CardContent>
                     <UserForm action={`/users/${user.id}`} method="put" user={user} submitLabel="Perbarui" />
                 </CardContent>
             </Card>

@@ -15,6 +15,8 @@ var All = []laravel.Seeder{
 }
 
 func database(ctx context.Context) error {
+	_, err := factories.User.CreateMany(ctx, 100)
+
 	password, err := hash.Make(ctx, "password")
 	if err != nil {
 		return err
