@@ -32,6 +32,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 export type DataTableColumn<T> = {
     id: string;
@@ -288,7 +289,7 @@ export default function DataTable<T>({
         <div className={cn('space-y-4', className)} aria-busy={loading}>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 {canSearch && (
-                    <div className="relative w-full sm:max-w-sm">
+                    <div className="relative w-full sm:max-w-sm sm:min-w-[200px] sm:flex-1">
                         <Search
                             className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
                             aria-hidden="true"
@@ -318,7 +319,8 @@ export default function DataTable<T>({
                                     type="button"
                                     onClick={clearSearch}
                                     aria-label="Hapus pencarian"
-                                    className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+                                    title="Hapus pencarian"
+                                    className="inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-95"
                                 >
                                     <X className="size-4" aria-hidden="true" />
                                 </button>
@@ -340,12 +342,43 @@ export default function DataTable<T>({
                                 type="button"
                                 onClick={clearSelection}
                                 aria-label="Bersihkan pilihan"
-                                className="ml-0.5 inline-flex size-5 items-center justify-center rounded-md transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+                                title="Bersihkan pilihan"
+                                className="ml-0.5 inline-flex size-5 cursor-pointer items-center justify-center rounded-md transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-95"
                             >
                                 <X className="size-3.5" aria-hidden="true" />
                             </button>
                         </div>
                     )}
+
+                    <div className="flex items-center gap-2">
+                        <span className="text-xs text-muted-foreground whitespace-nowrap">
+                            <span className="sm:hidden">Baris</span>
+                            <span className="hidden sm:inline">Baris per halaman</span>
+                        </span>
+                        <Select
+                            value={String(pageSize)}
+                            onValueChange={(value) => {
+                                setPageSize(Number(value));
+                                setPage(1);
+                            }}
+                            disabled={loading}
+                        >
+                            <SelectTrigger
+                                className="h-9 w-[76px] text-xs"
+                                aria-label="Baris per halaman"
+                                title="Baris per halaman"
+                            >
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {pageSizeOptions.map((option) => (
+                                    <SelectItem key={option} value={String(option)}>
+                                        {option}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
 
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -422,7 +455,7 @@ export default function DataTable<T>({
                                                           : ''
                                                 }`}
                                                 className={cn(
-                                                    'inline-flex items-center gap-1.5 rounded-md text-xs font-medium tracking-wider uppercase transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40',
+                                                    'inline-flex cursor-pointer items-center gap-1.5 rounded-md text-xs font-medium tracking-wider uppercase transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40',
                                                     activeDirection ? 'text-foreground' : 'text-muted-foreground',
                                                     column.align === 'right' && 'flex-row-reverse',
                                                 )}
@@ -557,33 +590,6 @@ export default function DataTable<T>({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                        <div className="flex items-center gap-2">
-                            <span className="text-xs text-muted-foreground whitespace-nowrap">Baris per halaman</span>
-                            <Select
-                                value={String(pageSize)}
-                                onValueChange={(value) => {
-                                    setPageSize(Number(value));
-                                    setPage(1);
-                                }}
-                                disabled={loading}
-                            >
-                                <SelectTrigger
-                                    size="sm"
-                                    className="h-8 w-[72px] text-xs"
-                                    aria-label="Baris per halaman"
-                                >
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {pageSizeOptions.map((option) => (
-                                        <SelectItem key={option} value={String(option)}>
-                                            {option}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
                         <div className="flex items-center gap-1.5">
                             <span
                                 aria-live="polite"
@@ -592,50 +598,66 @@ export default function DataTable<T>({
                                 Halaman {currentPage} dari {totalPages}
                             </span>
                             <div className="flex items-center gap-1">
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="icon-sm"
-                                    disabled={loading || currentPage <= 1}
-                                    onClick={() => setPage(1)}
-                                    aria-label="Halaman pertama"
-                                    title="Halaman pertama"
-                                >
-                                    <ChevronFirst className="size-4" aria-hidden="true" />
-                                </Button>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="icon-sm"
-                                    disabled={loading || currentPage <= 1}
-                                    onClick={() => setPage(Math.max(1, currentPage - 1))}
-                                    aria-label="Halaman sebelumnya"
-                                    title="Halaman sebelumnya"
-                                >
-                                    <ChevronLeft className="size-4" aria-hidden="true" />
-                                </Button>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="icon-sm"
-                                    disabled={loading || currentPage >= totalPages}
-                                    onClick={() => setPage(Math.min(totalPages, currentPage + 1))}
-                                    aria-label="Halaman berikutnya"
-                                    title="Halaman berikutnya"
-                                >
-                                    <ChevronRight className="size-4" aria-hidden="true" />
-                                </Button>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="icon-sm"
-                                    disabled={loading || currentPage >= totalPages}
-                                    onClick={() => setPage(totalPages)}
-                                    aria-label="Halaman terakhir"
-                                    title="Halaman terakhir"
-                                >
-                                    <ChevronLast className="size-4" aria-hidden="true" />
-                                </Button>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="icon-sm"
+                                            disabled={loading || currentPage <= 1}
+                                            onClick={() => setPage(1)}
+                                            aria-label="Halaman pertama"
+                                        >
+                                            <ChevronFirst className="size-4" aria-hidden="true" />
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent side="top">Halaman pertama</TooltipContent>
+                                </Tooltip>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="icon-sm"
+                                            disabled={loading || currentPage <= 1}
+                                            onClick={() => setPage(Math.max(1, currentPage - 1))}
+                                            aria-label="Halaman sebelumnya"
+                                        >
+                                            <ChevronLeft className="size-4" aria-hidden="true" />
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent side="top">Halaman sebelumnya</TooltipContent>
+                                </Tooltip>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="icon-sm"
+                                            disabled={loading || currentPage >= totalPages}
+                                            onClick={() => setPage(Math.min(totalPages, currentPage + 1))}
+                                            aria-label="Halaman berikutnya"
+                                        >
+                                            <ChevronRight className="size-4" aria-hidden="true" />
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent side="top">Halaman berikutnya</TooltipContent>
+                                </Tooltip>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="icon-sm"
+                                            disabled={loading || currentPage >= totalPages}
+                                            onClick={() => setPage(totalPages)}
+                                            aria-label="Halaman terakhir"
+                                        >
+                                            <ChevronLast className="size-4" aria-hidden="true" />
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent side="top">Halaman terakhir</TooltipContent>
+                                </Tooltip>
                             </div>
                         </div>
                     </div>

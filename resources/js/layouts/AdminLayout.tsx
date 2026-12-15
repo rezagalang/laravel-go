@@ -1,5 +1,5 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { LayoutDashboard, LoaderCircle, LogOut, Users, X } from 'lucide-react';
+import { ChevronsUpDown, LayoutDashboard, LoaderCircle, LogOut, Users, X } from 'lucide-react';
 import { useRef, useState, type PropsWithChildren } from 'react';
 
 import ThemeToggle from '@/components/theme-toggle';
@@ -153,15 +153,19 @@ function SidebarProfile({ user }: { user: SharedProps['user'] }) {
                             <button
                                 type="button"
                                 aria-label={`Buka menu User ${name}`}
-                                className="flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-lg p-2 text-left outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0"
+                                className="group flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-lg border border-sidebar-border bg-sidebar-accent/45 p-2 text-left shadow-xs outline-none transition-[background-color,border-color,box-shadow,transform] duration-200 hover:border-sidebar-ring/35 hover:bg-sidebar-accent active:translate-y-px active:bg-sidebar-accent focus-visible:border-sidebar-ring focus-visible:ring-2 focus-visible:ring-sidebar-ring/40 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0"
                             >
-                                <Avatar className="size-8 shrink-0">
+                                <Avatar className="size-8 shrink-0 group-data-[collapsible=icon]:size-7">
                                     <AvatarFallback className="text-xs">{initials(name)}</AvatarFallback>
                                 </Avatar>
                                 <div className="grid min-w-0 flex-1 leading-tight group-data-[collapsible=icon]:hidden">
                                     <span className="truncate text-sm font-medium">{name}</span>
                                     {email && <span className="truncate text-xs text-muted-foreground">{email}</span>}
                                 </div>
+                                <ChevronsUpDown
+                                    className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground group-data-[collapsible=icon]:hidden"
+                                    aria-hidden="true"
+                                />
                             </button>
                         </DropdownMenuTrigger>
                     </TooltipTrigger>
@@ -172,7 +176,7 @@ function SidebarProfile({ user }: { user: SharedProps['user'] }) {
                         </div>
                     </TooltipContent>
                 </Tooltip>
-                <DropdownMenuContent side="top" align="start" className="w-56">
+                <DropdownMenuContent side="top" align="start" sideOffset={8} collisionPadding={8} className="w-56">
                     <DropdownMenuLabel className="px-2 py-2">
                         <div className="grid min-w-0 leading-tight">
                             <span className="truncate text-sm font-medium text-foreground">{name}</span>
@@ -218,7 +222,7 @@ function Header({ title }: { title: string }) {
                         Tampilkan atau sembunyikan sidebar
                     </TooltipContent>
                 </Tooltip>
-                <Separator orientation="vertical" className="mx-1 h-5" />
+                <Separator orientation="vertical" className="mx-1 h-6 self-center! bg-border" />
                 <span className="hidden truncate text-sm font-medium text-muted-foreground sm:block">{title}</span>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
