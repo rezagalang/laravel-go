@@ -48,12 +48,12 @@ function SidebarBrand({ name }: { name: string }) {
     const { isMobile, setOpenMobile } = useSidebar();
 
     return (
-        <SidebarHeader className="h-16 justify-center border-b border-sidebar-border px-3 group-data-[collapsible=icon]:px-2">
+        <SidebarHeader className="h-16 justify-center border-b border-sidebar-border px-2 group-data-[collapsible=icon]:pr-[7px]">
             <div className="flex items-center gap-2">
                 <Link
                     href="/dashboard"
                     aria-label={`${name} — Dashboard`}
-                    className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+                    className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-0"
                 >
                     <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sm font-semibold text-sidebar-primary-foreground shadow-xs group-data-[collapsible=icon]:size-8">
                         {name.charAt(0).toUpperCase()}
@@ -86,7 +86,7 @@ function SidebarNav() {
 
     return (
         <SidebarGroup className="py-4">
-            <SidebarGroupLabel className="mb-1">Menu utama</SidebarGroupLabel>
+            <SidebarGroupLabel className="mb-1 group-data-[collapsible=icon]:mb-0">Menu utama</SidebarGroupLabel>
             <SidebarGroupContent>
                 <SidebarMenu>
                     {items.map((item) => (
@@ -95,7 +95,7 @@ function SidebarNav() {
                                 asChild
                                 tooltip={item.title}
                                 isActive={url.startsWith(item.href)}
-                                className="h-10 px-3 text-[13px] font-medium"
+                                className="h-10 px-2 text-[13px] font-medium"
                             >
                                 <Link
                                     href={item.href}
@@ -106,7 +106,7 @@ function SidebarNav() {
                                     }}
                                 >
                                     <item.icon />
-                                    <span>{item.title}</span>
+                                    <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
                                 </Link>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
@@ -153,7 +153,7 @@ function SidebarProfile({ user }: { user: SharedProps['user'] }) {
                             <button
                                 type="button"
                                 aria-label={`Buka menu User ${name}`}
-                                className="group flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-lg border border-sidebar-border bg-sidebar-accent/45 p-2 text-left shadow-xs outline-none transition-[background-color,border-color,box-shadow,transform] duration-200 hover:border-sidebar-ring/35 hover:bg-sidebar-accent active:translate-y-px active:bg-sidebar-accent focus-visible:border-sidebar-ring focus-visible:ring-2 focus-visible:ring-sidebar-ring/40 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0"
+                                className="group flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-lg border border-sidebar-border bg-sidebar-accent/45 px-[7px] py-2 text-left shadow-xs outline-none transition-[background-color,border-color,box-shadow] duration-200 hover:border-sidebar-ring/35 hover:bg-sidebar-accent active:bg-sidebar-accent focus-visible:border-sidebar-ring focus-visible:ring-2 focus-visible:ring-sidebar-ring/40 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!"
                             >
                                 <Avatar className="size-8 shrink-0 group-data-[collapsible=icon]:size-7">
                                     <AvatarFallback className="text-xs">{initials(name)}</AvatarFallback>
@@ -209,20 +209,21 @@ function SidebarProfile({ user }: { user: SharedProps['user'] }) {
 
 function Header({ title }: { title: string }) {
     return (
-        <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-background/80 px-4 backdrop-blur-md supports-[backdrop-filter]:bg-background/70 md:px-6">
-            <div className="flex min-w-0 items-center gap-2">
+        <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-background/80 px-4 backdrop-blur-md supports-[backdrop-filter]:bg-background/70 md:px-4">
+            <div className="flex min-w-0 items-center gap-3">
                 <Tooltip>
                     <TooltipTrigger asChild>
                         <SidebarTrigger
+                            size="icon"
                             aria-label="Tampilkan atau sembunyikan sidebar"
-                            className="text-muted-foreground hover:text-foreground"
+                            className="p-0 text-muted-foreground hover:text-foreground"
                         />
                     </TooltipTrigger>
                     <TooltipContent side="bottom" align="start">
                         Tampilkan atau sembunyikan sidebar
                     </TooltipContent>
                 </Tooltip>
-                <Separator orientation="vertical" className="mx-1 h-6 self-center! bg-border" />
+                <Separator orientation="vertical" className="h-6 self-center! bg-border" />
                 <span className="hidden truncate text-sm font-medium text-muted-foreground sm:block">{title}</span>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
