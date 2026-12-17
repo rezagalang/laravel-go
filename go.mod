@@ -6,7 +6,7 @@ ignore ./node_modules
 
 require (
 	github.com/spatie/laravel-permission-go v0.1.3
-	go.laravel.com v0.3.0
+	go.laravel.com v0.4.0
 )
 
 require (
